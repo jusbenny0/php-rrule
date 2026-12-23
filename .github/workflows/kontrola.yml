@@ -1,0 +1,33 @@
+name: kontrola
+on: {push: {branches: ['ci/kontrola-byweekno']}}
+permissions: {contents: read}
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {wkst: [MO, TU, WE, TH, FR, SA, SU]}}
+    steps:
+    - uses: actions/checkout@v7
+      with: {fetch-depth: 0}
+    - uses: shivammathur/setup-php@v2
+      with: {php-version: '8.4', extensions: intl}
+    - run: |
+        git worktree add ../base e54f0ff61ee294a1b95bccfb3928a0501e6ceace; git worktree add ../fix 324ebc787689d763d89917f91c828c3135aa6c5d
+        pip install -q --break-system-packages python-dateutil
+        php kontrola/dump.php ../base/src ${{ matrix.wkst }} 1890 2110 > base.txt & p=$!
+        php kontrola/dump.php ../fix/src ${{ matrix.wkst }} 1890 2110 > fix.txt; wait $p
+        python3 kontrola/cmp.py ${{ matrix.wkst }} 1890 2110
+  other:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with: {fetch-depth: 0}
+    - uses: shivammathur/setup-php@v2
+      with: {php-version: '8.4', extensions: intl}
+    - run: composer update --no-interaction --no-progress -q
+    - run: |
+        git checkout e54f0ff61ee294a1b95bccfb3928a0501e6ceace -- src tests; vendor/bin/phpunit --no-coverage | tail -4
+        git checkout 324ebc787689d763d89917f91c828c3135aa6c5d -- src; echo "OLD TESTS, NEW SRC"; vendor/bin/phpunit --no-coverage | tail -4
+    - run: |
+        sudo apt-get update -qq; sudo apt-get install -y -qq libical-dev >/dev/null; dpkg -s libical-dev | grep Version
+        gcc kontrola/ical.c -o ic -lical && ./ic
