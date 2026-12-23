@@ -1,0 +1,25 @@
+name: byweekno check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with: {fetch-depth: 0}
+    - uses: shivammathur/setup-php@v2
+      with: {php-version: '8.4', extensions: intl}
+    - run: composer update --no-interaction --no-progress
+    - name: before, source from master
+      run: |
+        git checkout e54f0ff61ee294a1b95bccfb3928a0501e6ceace -- src
+        vendor/bin/phpunit --no-coverage || true
+        php ci-check.php || true
+    - name: after
+      run: |
+        git checkout 324ebc787689d763d89917f91c828c3135aa6c5d -- src
+        vendor/bin/phpunit --no-coverage
+        php ci-check.php
