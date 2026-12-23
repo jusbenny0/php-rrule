@@ -53,3 +53,15 @@ import dateutil
 for n in (1,52,53,-1,-52,-53):
     g=[x.date().isoformat() for x in R.rrule(R.YEARLY,wkst=w,byweekno=n,dtstart=D.datetime(fr,1,1),until=D.datetime(to,12,31))]
     k=f'{wk}|{n}||||1'; print('dateutil',dateutil.__version__,n,'==base',g==B[k],'==fix',g==F[k],'==oracle',g==oracle(k))
+cl=Counter(); odd=[]
+for k in F:
+    n=k.split('|')[1]
+    if n in('-52','-53'): 
+        if B[k]!=F[k]: cl['-52/-53 changed by fix']+=1
+        continue
+    o=oracle(k)
+    if F[k]!=o:
+        it=int(k.split('|')[5]); L=F[k]; pre=o[:len(L)]==L
+        gap=(int(o[len(L)][:4])-int(L[-1][:4] if L else fr))//it if pre and len(L)<len(o) else None
+        cl['truncated only' if pre else 'OTHER']+=1; odd.append((k,'gap cycles',gap))
+print('residual',dict(cl),odd[:14])

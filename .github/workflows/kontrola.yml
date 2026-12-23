@@ -24,10 +24,9 @@ jobs:
       with: {fetch-depth: 0}
     - uses: shivammathur/setup-php@v2
       with: {php-version: '8.4', extensions: intl}
-    - run: composer update --no-interaction --no-progress -q
     - run: |
-        git checkout e54f0ff61ee294a1b95bccfb3928a0501e6ceace -- src tests; vendor/bin/phpunit --no-coverage | tail -4
-        git checkout 324ebc787689d763d89917f91c828c3135aa6c5d -- src; echo "OLD TESTS, NEW SRC"; vendor/bin/phpunit --no-coverage | tail -4
-    - run: |
-        sudo apt-get update -qq; sudo apt-get install -y -qq libical-dev >/dev/null; dpkg -s libical-dev | grep Version
-        gcc kontrola/ical.c -o ic -lical && ./ic
+        mkdir j; cd j; b=https://repo1.maven.org/maven2/org/dmfs
+        curl -sSfO $b/lib-recur/0.16.0/lib-recur-0.16.0.jar; curl -sSfO $b/rfc5545-datetime/0.3/rfc5545-datetime-0.3.jar; curl -sSfO $b/jems2/2.18.0/jems2-2.18.0.jar
+        java -cp '*' ../kontrola/J.java
+    - if: always()
+      run: mkdir s; cd s; composer require -q sabre/vobject; php -d error_reporting=0 ../kontrola/sabre.php
