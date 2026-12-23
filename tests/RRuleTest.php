@@ -207,6 +207,19 @@ class RRuleTest extends TestCase
 				['BYWEEKNO' => 53, 'BYDAY' => 'SU', 'WKST' => 'SU', 'DTSTART' => '2024-01-01'],
 				[date_create('2025-12-28'), date_create('2031-12-28'), date_create('2036-12-28')]
 			],
+			// 2021 starts on a Friday and has 52 weeks, the last one ends on 2022-01-02.
+			'byweekno 52, last week ends in the next year' => [
+				['BYWEEKNO' => 52, 'BYDAY' => 'SU', 'DTSTART' => '2021-01-01'],
+				[date_create('2022-01-02'), date_create('2023-01-01'), date_create('2023-12-31')]
+			],
+			'byweekno 53, last week ends in the next year' => [
+				['BYWEEKNO' => 53, 'BYDAY' => 'SU', 'DTSTART' => '2021-01-01'],
+				[date_create('2021-01-03'), date_create('2027-01-03'), date_create('2033-01-02')]
+			],
+			'byweekno 52, last week ends in the next year, wkst sunday' => [
+				['BYWEEKNO' => 52, 'BYDAY' => 'SA', 'WKST' => 'SU', 'DTSTART' => '2026-01-01'],
+				[date_create('2027-01-02'), date_create('2028-01-01'), date_create('2028-12-30')]
+			],
 
 			// todo bysetpos
 

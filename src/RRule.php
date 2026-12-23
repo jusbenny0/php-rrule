@@ -1258,12 +1258,12 @@ class RRule implements RRuleInterface
 				$first_wkst_offset_last_year = (7 - $weekday_of_1st_yearday + $this->wkst) % 7;
 				$last_year_len = 365 + is_leap_year($year - 1);
 				if ($first_wkst_offset_last_year >= 4) {
-					$first_wkst_offset_last_year = 0;
-					$nb_weeks_last_year = 52 + (int) ((($last_year_len + ($weekday_of_1st_yearday - $this->wkst) % 7) % 7) / 4);
+					$nb_days_last_year = $last_year_len + pymod($weekday_of_1st_yearday - $this->wkst, 7);
 				}
 				else {
-					$nb_weeks_last_year = 52 + (int) ((($masks['year_len'] - $first_wkst_offset) % 7) /4);
+					$nb_days_last_year = $last_year_len - $first_wkst_offset_last_year;
 				}
+				$nb_weeks_last_year = (int) ($nb_days_last_year / 7) + (int) (($nb_days_last_year % 7) / 4);
 			}
 			else {
 				$nb_weeks_last_year = -1;
